@@ -40,7 +40,11 @@ class VideoDetectionPipeline:
                 if not ok:
                     break
 
-                detections = self.detector.infer(frame)
+                detections = (
+                    self.detector.track(frame)
+                    if self.config.tracking_enabled
+                    else self.detector.infer(frame)
+                )
                 annotated_frame = self.annotator.draw(frame, detections)
 
                 if writer is not None:
@@ -94,4 +98,3 @@ class VideoDetectionPipeline:
         if not writer.isOpened():
             raise RuntimeError(f"Could not create output video: {output_path}")
         return writer
-

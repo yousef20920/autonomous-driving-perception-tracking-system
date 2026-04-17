@@ -19,7 +19,7 @@ class DetectionAnnotator:
     def draw(self, frame, detections: list[Detection]):
         annotated = frame.copy()
         for detection in detections:
-            color = self.palette.get(detection.class_name, (255, 255, 255))
+            color = self._resolve_color(detection)
             cv2.rectangle(
                 annotated,
                 (detection.x1, detection.y1),
@@ -28,7 +28,7 @@ class DetectionAnnotator:
                 2,
             )
 
-            label = f"{detection.class_name} {detection.confidence:.2f}"
+            label = self._build_label(detection)
             text_origin = (detection.x1, max(detection.y1 - 10, 20))
             cv2.putText(
                 annotated,
@@ -43,3 +43,19 @@ class DetectionAnnotator:
 
         return annotated
 
+    def _build_label(self, detection: Detection) -> str:
+        if detection.track_id is None:
+            return f"{detection.class_name} {detection.confidence:.2f}"
+        return f"ID {detection.track_id} {detection.class_name} {detection.confidence:.2f}"
+
+    def _resolve_color(self, detection: Detection) -> tuple[int, int, int]:
+        if detection.track_id is None:
+            return self.palette.get(detection.class_name, (255, 255, 255))
+
+        base_color = self.palette.get(detection.class_name, (255, 255, 255))
+        shift = detection.track_id * 29
+        return (
+            (base_color[0] + shift) % 256,
+            (base_color[1] + shift * 2) % 256,
+            (base_color[2] + shift * 3) % 256,
+        )

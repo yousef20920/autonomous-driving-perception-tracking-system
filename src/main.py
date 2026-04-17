@@ -11,7 +11,7 @@ from src.visualization.annotator import DetectionAnnotator
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run the detection-only video pipeline with YOLOv8."
+        description="Run the detection and tracking video pipeline with YOLOv8."
     )
     parser.add_argument(
         "--config",
@@ -57,6 +57,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Inference device, such as cpu, mps, or cuda:0.",
     )
     parser.add_argument(
+        "--tracker",
+        dest="tracker_config",
+        help="Tracker config to use, such as bytetrack.yaml or botsort.yaml.",
+    )
+    parser.add_argument(
+        "--track",
+        action="store_true",
+        help="Enable multi-object tracking.",
+    )
+    parser.add_argument(
+        "--no-track",
+        action="store_true",
+        help="Disable tracking and run detection only.",
+    )
+    parser.add_argument(
         "--show",
         action="store_true",
         help="Display frames while processing.",
@@ -95,6 +110,8 @@ def main() -> None:
             "iou_threshold": args.iou_threshold,
             "image_size": args.image_size,
             "device": args.device,
+            "tracker_config": args.tracker_config,
+            "tracking_enabled": True if args.track else False if args.no_track else None,
             "display": True if args.show else None,
             "save_output": False if args.no_save else None,
         },
@@ -117,4 +134,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

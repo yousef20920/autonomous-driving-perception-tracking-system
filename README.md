@@ -112,10 +112,11 @@ This project demonstrates:
 
 ## Current Status
 
-The repository now includes the first working detection pipeline:
+The repository now includes the first working perception loop:
 - YOLOv8 video inference
+- ByteTrack-based multi-object tracking
 - Filtering for road-user classes
-- Bounding box visualization
+- Bounding boxes with stable track IDs
 - Annotated output video export
 - Simple CLI and YAML config flow
 
@@ -147,12 +148,18 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Run The Detector
+## Run The Pipeline
 
 Update `configs/default.yaml` with an input video path, or pass one at runtime:
 
 ```bash
 python -m src.main --input path/to/dashcam.mp4
+```
+
+Disable tracking and run detection-only mode:
+
+```bash
+python -m src.main --input path/to/dashcam.mp4 --no-track
 ```
 
 Write to a custom output file:
@@ -173,7 +180,14 @@ Override the model or thresholds:
 python -m src.main \
   --input path/to/dashcam.mp4 \
   --model yolov8n.pt \
+  --tracker bytetrack.yaml \
   --conf 0.35 \
   --iou 0.45 \
   --imgsz 640
 ```
+
+## Tracking Notes
+
+- Tracking is enabled by default through `ByteTrack`
+- Use `--tracker botsort.yaml` to compare against a different built-in tracker
+- Use `--no-track` if you want to fall back to plain detection mode

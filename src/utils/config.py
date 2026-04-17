@@ -16,6 +16,8 @@ class AppConfig:
     iou_threshold: float
     image_size: int
     device: str
+    tracking_enabled: bool
+    tracker_config: str
     display: bool
     save_output: bool
     codec: str
@@ -39,10 +41,12 @@ def load_config(config_path: str) -> AppConfig:
         iou_threshold=float(data.get("iou_threshold", 0.45)),
         image_size=int(data.get("image_size", 640)),
         device=data.get("device", "cpu"),
+        tracking_enabled=bool(data.get("tracking_enabled", True)),
+        tracker_config=data.get("tracker_config", "bytetrack.yaml"),
         display=bool(data.get("display", False)),
         save_output=bool(data.get("save_output", True)),
         codec=data.get("codec", "mp4v"),
-        window_name=data.get("window_name", "Detection Output"),
+        window_name=data.get("window_name", "Tracking Output"),
     )
 
 
@@ -52,4 +56,3 @@ def apply_overrides(config: AppConfig, overrides: dict[str, object | None]) -> A
         if value is not None:
             data[key] = value
     return AppConfig(**data)
-

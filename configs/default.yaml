@@ -12,8 +12,9 @@ confidence_threshold: 0.3
 iou_threshold: 0.45
 image_size: 640
 device: cpu
+tracking_enabled: true
+tracker_config: bytetrack.yaml
 display: false
 save_output: true
 codec: mp4v
-window_name: Detection Output
-
+window_name: Tracking Output
