@@ -109,3 +109,71 @@ This project demonstrates:
 - Real-time systems engineering
 - Performance optimization
 - Applied machine learning
+
+## Current Status
+
+The repository now includes the first working detection pipeline:
+- YOLOv8 video inference
+- Filtering for road-user classes
+- Bounding box visualization
+- Annotated output video export
+- Simple CLI and YAML config flow
+
+## Project Structure
+
+```text
+.
+├── configs/default.yaml
+├── data/samples/
+├── outputs/
+├── src/
+│   ├── detection/
+│   ├── pipeline/
+│   ├── utils/
+│   ├── visualization/
+│   └── main.py
+├── PLAN.md
+├── README.md
+└── requirements.txt
+```
+
+## Setup
+
+Use Python 3.10 for the cleanest compatibility with `ultralytics`.
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Run The Detector
+
+Update `configs/default.yaml` with an input video path, or pass one at runtime:
+
+```bash
+python -m src.main --input path/to/dashcam.mp4
+```
+
+Write to a custom output file:
+
+```bash
+python -m src.main --input path/to/dashcam.mp4 --output outputs/run.mp4
+```
+
+Display frames while processing:
+
+```bash
+python -m src.main --input path/to/dashcam.mp4 --show
+```
+
+Override the model or thresholds:
+
+```bash
+python -m src.main \
+  --input path/to/dashcam.mp4 \
+  --model yolov8n.pt \
+  --conf 0.35 \
+  --iou 0.45 \
+  --imgsz 640
+```
