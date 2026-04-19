@@ -77,6 +77,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Display frames while processing.",
     )
     parser.add_argument(
+        "--hide-metrics",
+        action="store_true",
+        help="Disable on-frame metrics overlay.",
+    )
+    parser.add_argument(
         "--no-save",
         action="store_true",
         help="Disable output video writing.",
@@ -112,6 +117,7 @@ def main() -> None:
             "device": args.device,
             "tracker_config": args.tracker_config,
             "tracking_enabled": True if args.track else False if args.no_track else None,
+            "metrics_overlay": False if args.hide_metrics else None,
             "display": True if args.show else None,
             "save_output": False if args.no_save else None,
         },
@@ -128,6 +134,10 @@ def main() -> None:
     print(f"Frames processed: {summary['frames_processed']}")
     print(f"Elapsed time (s): {summary['elapsed_seconds']:.2f}")
     print(f"Effective FPS: {summary['fps']:.2f}")
+    print(f"Average detection latency (ms): {summary['avg_detection_latency_ms']:.2f}")
+    print(f"Average tracking latency (ms): {summary['avg_tracking_latency_ms']:.2f}")
+    print(f"Average end-to-end latency (ms): {summary['avg_end_to_end_latency_ms']:.2f}")
+    print(f"Peak tracked objects: {summary['max_tracked_objects']}")
     if summary["output_path"]:
         print(f"Output saved to: {summary['output_path']}")
 

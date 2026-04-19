@@ -16,7 +16,7 @@ class DetectionAnnotator:
             "truck": (255, 0, 255),
         }
 
-    def draw(self, frame, detections: list[Detection]):
+    def draw(self, frame, detections: list[Detection], metrics: dict[str, float | int] | None = None):
         annotated = frame.copy()
         for detection in detections:
             color = self._resolve_color(detection)
@@ -41,6 +41,9 @@ class DetectionAnnotator:
                 cv2.LINE_AA,
             )
 
+        if metrics is not None:
+            self._draw_metrics_panel(annotated, metrics)
+
         return annotated
 
     def _build_label(self, detection: Detection) -> str:
@@ -59,3 +62,30 @@ class DetectionAnnotator:
             (base_color[1] + shift * 2) % 256,
             (base_color[2] + shift * 3) % 256,
         )
+
+    def _draw_metrics_panel(self, frame, metrics: dict[str, float | int]) -> None:
+        lines = [
+            f"FPS: {float(metrics['fps']):.2f}",
+            f"Detection: {float(metrics['detection_latency_ms']):.1f} ms",
+            f"Tracking: {float(metrics['tracking_latency_ms']):.1f} ms",
+            f"E2E: {float(metrics['end_to_end_latency_ms']):.1f} ms",
+            f"Tracked: {int(metrics['tracked_objects'])}",
+        ]
+
+        panel_width = 270
+        panel_height = 28 + (len(lines) * 24)
+        cv2.rectangle(frame, (10, 10), (10 + panel_width, 10 + panel_height), (25, 25, 25), -1)
+        cv2.rectangle(frame, (10, 10), (10 + panel_width, 10 + panel_height), (180, 180, 180), 1)
+
+        for index, line in enumerate(lines):
+            y = 35 + (index * 24)
+            cv2.putText(
+                frame,
+                line,
+                (20, y),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (240, 240, 240),
+                2,
+                cv2.LINE_AA,
+            )

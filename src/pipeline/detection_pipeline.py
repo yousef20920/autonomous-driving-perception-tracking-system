@@ -6,6 +6,7 @@ from pathlib import Path
 import cv2
 
 from src.detection.yolo_detector import YOLODetector
+from src.metrics.collector import FrameMetrics, MetricsCollector
 from src.utils.config import AppConfig
 from src.visualization.annotator import DetectionAnnotator
 
@@ -31,24 +32,43 @@ class VideoDetectionPipeline:
         frame_height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
         writer = self._build_writer(fps, frame_width, frame_height)
-        frames_processed = 0
+        metrics = MetricsCollector()
         started_at = time.perf_counter()
+        frame_index = 0
 
         try:
             while True:
+                frame_started_at = time.perf_counter()
                 ok, frame = capture.read()
                 if not ok:
                     break
 
-                detections = (
+                detection_batch = (
                     self.detector.track(frame)
                     if self.config.tracking_enabled
                     else self.detector.infer(frame)
                 )
-                annotated_frame = self.annotator.draw(frame, detections)
+                annotation_started_at = time.perf_counter()
+                tracked_objects = sum(
+                    detection.track_id is not None for detection in detection_batch.detections
+                )
+                live_metrics = {
+                    **metrics.live_snapshot(),
+                    "detection_latency_ms": detection_batch.detection_latency_ms,
+                    "tracking_latency_ms": detection_batch.tracking_latency_ms,
+                    "tracked_objects": tracked_objects,
+                }
+                annotated_frame = self.annotator.draw(
+                    frame,
+                    detection_batch.detections,
+                    metrics=live_metrics if self.config.metrics_overlay else None,
+                )
+                annotation_latency_ms = (time.perf_counter() - annotation_started_at) * 1000.0
 
+                write_started_at = time.perf_counter()
                 if writer is not None:
                     writer.write(annotated_frame)
+                write_latency_ms = (time.perf_counter() - write_started_at) * 1000.0
 
                 if self.config.display:
                     cv2.imshow(self.config.window_name, annotated_frame)
@@ -56,7 +76,19 @@ class VideoDetectionPipeline:
                     if key == ord("q"):
                         break
 
-                frames_processed += 1
+                end_to_end_latency_ms = (time.perf_counter() - frame_started_at) * 1000.0
+                metrics.add(
+                    FrameMetrics(
+                        frame_index=frame_index,
+                        detection_latency_ms=detection_batch.detection_latency_ms,
+                        tracking_latency_ms=detection_batch.tracking_latency_ms,
+                        annotation_latency_ms=annotation_latency_ms,
+                        write_latency_ms=write_latency_ms,
+                        end_to_end_latency_ms=end_to_end_latency_ms,
+                        tracked_objects=tracked_objects,
+                    )
+                )
+                frame_index += 1
         finally:
             capture.release()
             if writer is not None:
@@ -65,14 +97,10 @@ class VideoDetectionPipeline:
                 cv2.destroyAllWindows()
 
         elapsed_seconds = time.perf_counter() - started_at
-        effective_fps = frames_processed / elapsed_seconds if elapsed_seconds > 0 else 0.0
-
-        return {
-            "frames_processed": frames_processed,
-            "elapsed_seconds": elapsed_seconds,
-            "fps": effective_fps,
-            "output_path": self.config.output_path if self.config.save_output else None,
-        }
+        return metrics.summary(
+            elapsed_seconds=elapsed_seconds,
+            output_path=self.config.output_path if self.config.save_output else None,
+        )
 
     def _build_writer(
         self,

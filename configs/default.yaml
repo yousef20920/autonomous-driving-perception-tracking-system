@@ -14,6 +14,7 @@ image_size: 640
 device: cpu
 tracking_enabled: true
 tracker_config: bytetrack.yaml
+metrics_overlay: true
 display: false
 save_output: true
 codec: mp4v

@@ -117,6 +117,7 @@ The repository now includes the first working perception loop:
 - ByteTrack-based multi-object tracking
 - Filtering for road-user classes
 - Bounding boxes with stable track IDs
+- Live FPS and latency reporting
 - Annotated output video export
 - Simple CLI and YAML config flow
 
@@ -191,3 +192,20 @@ python -m src.main \
 - Tracking is enabled by default through `ByteTrack`
 - Use `--tracker botsort.yaml` to compare against a different built-in tracker
 - Use `--no-track` if you want to fall back to plain detection mode
+
+## Metrics
+
+The pipeline now reports:
+- Detection latency per frame
+- Tracking latency per frame
+- End-to-end latency per frame
+- Effective FPS
+- Number of tracked objects
+
+For the built-in YOLOv8 + ByteTrack path, tracking latency is taken from the tracker/postprocess stage exposed by Ultralytics.
+
+The output video includes an on-frame metrics panel by default. Disable it with:
+
+```bash
+python -m src.main --input path/to/dashcam.mp4 --hide-metrics
+```
