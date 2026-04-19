@@ -15,6 +15,8 @@ device: cpu
 tracking_enabled: true
 tracker_config: bytetrack.yaml
 metrics_overlay: true
+pipeline_mode: sync
+queue_size: 8
 display: false
 save_output: true
 codec: mp4v

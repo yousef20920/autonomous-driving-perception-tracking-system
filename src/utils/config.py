@@ -19,6 +19,8 @@ class AppConfig:
     tracking_enabled: bool
     tracker_config: str
     metrics_overlay: bool
+    pipeline_mode: str
+    queue_size: int
     display: bool
     save_output: bool
     codec: str
@@ -45,6 +47,8 @@ def load_config(config_path: str) -> AppConfig:
         tracking_enabled=bool(data.get("tracking_enabled", True)),
         tracker_config=data.get("tracker_config", "bytetrack.yaml"),
         metrics_overlay=bool(data.get("metrics_overlay", True)),
+        pipeline_mode=data.get("pipeline_mode", "sync"),
+        queue_size=int(data.get("queue_size", 8)),
         display=bool(data.get("display", False)),
         save_output=bool(data.get("save_output", True)),
         codec=data.get("codec", "mp4v"),

@@ -118,6 +118,7 @@ The repository now includes the first working perception loop:
 - Filtering for road-user classes
 - Bounding boxes with stable track IDs
 - Live FPS and latency reporting
+- Queue-based async pipeline mode
 - Annotated output video export
 - Simple CLI and YAML config flow
 
@@ -163,6 +164,12 @@ Disable tracking and run detection-only mode:
 python -m src.main --input path/to/dashcam.mp4 --no-track
 ```
 
+Run the async pipeline:
+
+```bash
+python -m src.main --input path/to/dashcam.mp4 --pipeline-mode async
+```
+
 Write to a custom output file:
 
 ```bash
@@ -182,6 +189,8 @@ python -m src.main \
   --input path/to/dashcam.mp4 \
   --model yolov8n.pt \
   --tracker bytetrack.yaml \
+  --pipeline-mode async \
+  --queue-size 8 \
   --conf 0.35 \
   --iou 0.45 \
   --imgsz 640
@@ -209,3 +218,10 @@ The output video includes an on-frame metrics panel by default. Disable it with:
 ```bash
 python -m src.main --input path/to/dashcam.mp4 --hide-metrics
 ```
+
+## Async Notes
+
+- `--pipeline-mode sync` keeps the simple baseline path
+- `--pipeline-mode async` splits frame reading, inference/tracking, annotation, and writing into separate stages
+- `--queue-size` controls the maximum buffered frames between async stages
+- Larger queues can improve throughput stability but usually increase end-to-end latency

@@ -77,6 +77,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Display frames while processing.",
     )
     parser.add_argument(
+        "--pipeline-mode",
+        choices=("sync", "async"),
+        help="Choose between the synchronous baseline and async queue-based pipeline.",
+    )
+    parser.add_argument(
+        "--queue-size",
+        type=int,
+        help="Maximum number of frames buffered between async stages.",
+    )
+    parser.add_argument(
         "--hide-metrics",
         action="store_true",
         help="Disable on-frame metrics overlay.",
@@ -118,6 +128,8 @@ def main() -> None:
             "tracker_config": args.tracker_config,
             "tracking_enabled": True if args.track else False if args.no_track else None,
             "metrics_overlay": False if args.hide_metrics else None,
+            "pipeline_mode": args.pipeline_mode,
+            "queue_size": args.queue_size,
             "display": True if args.show else None,
             "save_output": False if args.no_save else None,
         },
@@ -131,6 +143,7 @@ def main() -> None:
     summary = pipeline.run()
 
     print("Finished processing video.")
+    print(f"Pipeline mode: {summary['pipeline_mode']}")
     print(f"Frames processed: {summary['frames_processed']}")
     print(f"Elapsed time (s): {summary['elapsed_seconds']:.2f}")
     print(f"Effective FPS: {summary['fps']:.2f}")
